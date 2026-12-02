@@ -10,6 +10,12 @@ namespace KatalogProduktow4L.Core
 
         public override double WartoscMagazynu => 0; // Usługi nie mają wartości magazynu
 
+        public override int Ilosc
+        {
+            get => 0;
+            set { }
+        }
+
         public override string Opis()
         {
             return $"Usługa: {Nazwa}, Producent: {Producent}, Cena: {Cena}, Kategoria: {Kategoria}, Ilość: {Ilosc}";

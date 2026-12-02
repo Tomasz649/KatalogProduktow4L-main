@@ -23,7 +23,7 @@ namespace KatalogProduktow4L.Mobile
                     Ilosc = 4,
                     Producent = "Kingston"
                 },
-                new usługa
+                new Usluga
                 {
                     Nazwa = "Montaż podzespołu",
                     Cena = 80.0,

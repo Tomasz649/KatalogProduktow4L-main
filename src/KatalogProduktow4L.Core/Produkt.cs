@@ -8,7 +8,7 @@ namespace KatalogProduktow4L.Core
         public string Nazwa { get; set; }
         public double Cena { get; set; }
         public string Kategoria { get; set; }
-        public int Ilosc { get; set; }
+        public virtual int Ilosc { get; set; }
 
         public virtual double WartoscMagazynu
         {

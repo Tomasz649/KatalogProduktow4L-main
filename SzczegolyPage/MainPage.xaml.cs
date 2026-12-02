@@ -1,21 +1,24 @@
 ﻿using KatalogProduktow4L.Core;
-using Xamarin.KotlinX.Coroutines.Channels;
 
-namespace KatalogProduktow4L.Mobile;
+namespace SzczegolyPage;
 
-public partial class SzczegolyPage : ContentPage
+public partial class MainPage : ContentPage
 {
+    public MainPage()
+        : this(new Produkt { Nazwa = "Produkt przykładowy", Kategoria = "Brak kategorii" })
+    {
+    }
+
     // strona dostaje produkt z zewnątrz - to jest "przekazanie danych"
-    public SzczegolyPage(Produkt produkt)
+    public MainPage(Produkt produkt)
     {
         InitializeComponent();
         BindingContext = produkt;          // etykiety z {Binding ...} czytają z tego obiektu
         opisLabel.Text = produkt.Opis();   // Opis() wywołany na konkretnym obiekcie
     }
 
-    private async void Wroc_Clicked(object sender, EventArgs e)
+    private async void OnCounterClicked(object sender, EventArgs e)
     {
-        // zdejmij tę stronę ze stosu - wracamy do poprzedniej
-        await Navigation.PopAsync();
+        await DisplayAlert("Produkt", (BindingContext as Produkt)?.Opis() ?? "Brak produktu", "OK");
     }
 }

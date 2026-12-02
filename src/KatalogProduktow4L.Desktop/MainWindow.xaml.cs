@@ -1,5 +1,6 @@
 ﻿
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using KatalogProduktow4L.Core;
@@ -8,11 +9,13 @@ namespace KatalogProduktow4L.Desktop
 {
     public partial class MainWindow : Window
     {
+        private readonly List<Produkt> produkty;
+
         public MainWindow()
         {
             InitializeComponent();
 
-            var produkty = new List<Produkt>
+            produkty = new List<Produkt>
             {
                 new Podzespol
                 {
@@ -43,6 +46,7 @@ namespace KatalogProduktow4L.Desktop
             };
 
             ProductsListBox.ItemsSource = produkty;
+            NewCategoryComboBox.ItemsSource = new[] { "Elektronika", "Odzież", "Jedzenie" };
         }
 
         private void ProductsListBox_SelectionChanged(
@@ -56,6 +60,37 @@ namespace KatalogProduktow4L.Desktop
             {
                 DetailsTextBlock.Text = "";
             }
+        }
+
+        private void AddProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(NewNameTextBox.Text) ||
+                string.IsNullOrWhiteSpace(NewCategoryComboBox.Text) ||
+                !double.TryParse(NewPriceTextBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var cena) || cena < 0 ||
+                !int.TryParse(NewQuantityTextBox.Text, out var ilosc) || ilosc < 0)
+            {
+                MessageBox.Show("Wprowadź poprawną nazwę, kategorię, cenę i ilość.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            Produkt nowyProdukt = ProduktRadioButton.IsChecked == true
+                ? new Produkt()
+                : PodzespolRadioButton.IsChecked == true
+                    ? new Podzespol()
+                    : AkcesoriumRadioButton.IsChecked == true
+                        ? new Accessory()
+                        : new Usluga();
+
+            nowyProdukt.Nazwa = NewNameTextBox.Text.Trim();
+            nowyProdukt.Cena = cena;
+            nowyProdukt.Kategoria = NewCategoryComboBox.Text;
+            nowyProdukt.Ilosc = ilosc;
+
+            produkty.Add(nowyProdukt);
+            ProductsListBox.Items.Refresh();
+            NewNameTextBox.Clear();
+            NewPriceTextBox.Clear();
+            NewQuantityTextBox.Clear();
         }
     }
 }

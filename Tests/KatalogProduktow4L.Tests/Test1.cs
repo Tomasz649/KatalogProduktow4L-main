@@ -213,7 +213,7 @@ namespace KatalogProduktow4L.Tests
         {
             var zamowienie = new Zamowienie();
             var podzespol = new Podzespol { Nazwa = "Podzespół", Cena = 25 };
-            var usluga = new usługa { Nazwa = "Usługa", Cena = 100 };
+            var usluga = new Usluga { Nazwa = "Usługa", Cena = 100 };
 
             zamowienie.Dodaj(podzespol, 2);
             zamowienie.Dodaj(usluga, 1);
@@ -224,7 +224,7 @@ namespace KatalogProduktow4L.Tests
         [TestMethod]
         public void Usluga_MaWartoscMagazynuRownaZero()
         {
-            var usluga = new usługa { Nazwa = "Usługa", Cena = 20, Ilosc = 5 };
+            var usluga = new Usluga { Nazwa = "Usługa", Cena = 20, Ilosc = 5 };
 
             Assert.AreEqual(0, usluga.WartoscMagazynu);
         }
@@ -238,7 +238,7 @@ namespace KatalogProduktow4L.Tests
                 Cena = 15,
                 Kategoria = "Kategoria2",
                 Ilosc = 3,
-                color = "Czerwony"
+                Kolor = "Czerwony"
             };
 
             StringAssert.Contains(akcesorium.Opis(), "Czerwony");
