@@ -1,5 +1,6 @@
 ﻿
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,13 +10,13 @@ namespace KatalogProduktow4L.Desktop
 {
     public partial class MainWindow : Window
     {
-        private readonly List<Produkt> produkty;
+        private ObservableCollection<Produkt> produkty;
 
         public MainWindow()
         {
+            
             InitializeComponent();
-
-            produkty = new List<Produkt>
+            produkty = new ObservableCollection<Produkt>
             {
                 new Podzespol
                 {
@@ -25,7 +26,6 @@ namespace KatalogProduktow4L.Desktop
                     Kategoria = "Podzespoły",
                     Ilosc = 10
                 },
-
                 new Accessory
                 {
                     Nazwa = "Myszka Logitech",
@@ -34,7 +34,6 @@ namespace KatalogProduktow4L.Desktop
                     Ilosc = 50,
                     Kolor = "Czarny"
                 },
-
                 new Usluga
                 {
                     Nazwa = "Instalacja systemu Windows",
@@ -44,6 +43,7 @@ namespace KatalogProduktow4L.Desktop
                     Producent = "Serwis"
                 }
             };
+
 
             ProductsListBox.ItemsSource = produkty;
             NewCategoryComboBox.ItemsSource = new[] { "Elektronika", "Odzież", "Jedzenie" };
