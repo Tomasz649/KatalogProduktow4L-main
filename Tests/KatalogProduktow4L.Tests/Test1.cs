@@ -244,6 +244,38 @@ namespace KatalogProduktow4L.Tests
             StringAssert.Contains(akcesorium.Opis(), "Czerwony");
         }
 
+        [TestMethod]
+        public void Walidator_PoprawneDane_ZwracaNull()
+        {
+            var blad = WalidatorProduktu.Sprawdz("Produkt", "39,99", "2", "Elektronika");
+
+            Assert.IsNull(blad);
+        }
+
+        [TestMethod]
+        public void Walidator_PustaNazwa_ZwracaBlad()
+        {
+            var blad = WalidatorProduktu.Sprawdz("   ", "39,99", "2", "Elektronika");
+
+            Assert.AreEqual("Podaj nazwę produktu.", blad);
+        }
+
+        [TestMethod]
+        public void Walidator_CenaAbc_ZwracaBlad()
+        {
+            var blad = WalidatorProduktu.Sprawdz("Produkt", "abc", "2", "Elektronika");
+
+            Assert.AreEqual("Cena musi być liczbą dodatnią.", blad);
+        }
+
+        [TestMethod]
+        public void Walidator_UjemnaIlosc_ZwracaBlad()
+        {
+            var blad = WalidatorProduktu.Sprawdz("Produkt", "39,99", "-1", "Elektronika");
+
+            Assert.AreEqual("Ilość musi być liczbą nieujemną.", blad);
+        }
+
 
     }
 }

@@ -64,14 +64,22 @@ namespace KatalogProduktow4L.Desktop
 
         private void AddProductButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(NewNameTextBox.Text) ||
-                string.IsNullOrWhiteSpace(NewCategoryComboBox.Text) ||
-                !double.TryParse(NewPriceTextBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var cena) || cena < 0 ||
-                !int.TryParse(NewQuantityTextBox.Text, out var ilosc) || ilosc < 0)
+            string nazwa = NewNameTextBox.Text.Trim();
+            string kategoria = NewCategoryComboBox.Text.Trim();
+            string? blad = WalidatorProduktu.Sprawdz(
+                nazwa,
+                NewPriceTextBox.Text,
+                NewQuantityTextBox.Text,
+                kategoria);
+
+            if (blad != null)
             {
-                MessageBox.Show("Wprowadź poprawną nazwę, kategorię, cenę i ilość.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(blad, "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
+
+            double.TryParse(NewPriceTextBox.Text, out double cena);
+            int.TryParse(NewQuantityTextBox.Text, out int ilosc);
 
             Produkt nowyProdukt = ProduktRadioButton.IsChecked == true
                 ? new Produkt()
@@ -81,9 +89,9 @@ namespace KatalogProduktow4L.Desktop
                         ? new Accessory()
                         : new Usluga();
 
-            nowyProdukt.Nazwa = NewNameTextBox.Text.Trim();
+            nowyProdukt.Nazwa = nazwa;
             nowyProdukt.Cena = cena;
-            nowyProdukt.Kategoria = NewCategoryComboBox.Text;
+            nowyProdukt.Kategoria = kategoria;
             nowyProdukt.Ilosc = ilosc;
 
             produkty.Add(nowyProdukt);
