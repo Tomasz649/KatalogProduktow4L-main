@@ -92,5 +92,30 @@ namespace KatalogProduktow4L.Desktop
             NewPriceTextBox.Clear();
             NewQuantityTextBox.Clear();
         }
+
+        private void UsunButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (ProductsListBox.SelectedItem is not Produkt wybrany)
+            {
+                MessageBox.Show(
+                    "Najpierw zaznacz produkt na liście.",
+                    "Usuń",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            var odpowiedz = MessageBox.Show(
+                $"Usunąć „{wybrany.Nazwa}”?",
+                "Potwierdź",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (odpowiedz == MessageBoxResult.Yes)
+            {
+                produkty.Remove(wybrany);
+                ProductsListBox.SelectedItem = null;
+            }
+        }
     }
 }
