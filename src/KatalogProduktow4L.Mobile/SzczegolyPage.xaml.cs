@@ -36,6 +36,10 @@ public partial class SzczegolyPage : ContentPage, IQueryAttributable
     {
         aktualnyProdukt = produkt;
         BindingContext = produkt;
+        nazwaEntry.Text = produkt.Nazwa;
+        kategoriaEntry.Text = produkt.Kategoria;
+        cenaEntry.Text = produkt.Cena.ToString();
+        iloscEntry.Text = produkt.Ilosc.ToString();
         opisLabel.Text = produkt.Opis();
     }
 

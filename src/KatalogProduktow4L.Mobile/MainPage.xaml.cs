@@ -1,4 +1,5 @@
 ﻿using KatalogProduktow4L.Core;
+using Microsoft.Maui.Storage;
 using System.Collections.ObjectModel;
 
 namespace KatalogProduktow4L.Mobile
@@ -10,87 +11,64 @@ namespace KatalogProduktow4L.Mobile
 
         public MainPage()
         {
-            bazaProduktow = new List<Produkt>
+            bazaProduktow = ProduktStorage.Wczytaj();
+            if (bazaProduktow.Count == 0)
             {
-                new Produkt { Nazwa = "Produkt1", Cena = 10.0, Kategoria = "Kategoria1", Ilosc = 5 },
-                new Produkt { Nazwa = "Produkt2", Cena = 20.0, Kategoria = "Kategoria2", Ilosc = 3 },
-                new Produkt { Nazwa = "Produkt3", Cena = 15.0, Kategoria = "Kategoria1", Ilosc = 8 },
-                new Podzespol
-                {
-                    Nazwa = "Dysk SSD",
-                    Cena = 250.0,
-                    Kategoria = "Elektronika",
-                    Ilosc = 4,
-                    Producent = "Kingston"
-                },
-                new Usluga
-                {
-                    Nazwa = "Montaż podzespołu",
-                    Cena = 80.0,
-                    Kategoria = "Usługi",
-                    Ilosc = 1,
-                    Producent = "Serwis Katalog"
-                }
-            };
+                bazaProduktow.Add(new Produkt { Nazwa = "Produkt1", Cena = 10.0, Kategoria = "Kategoria1", Ilosc = 5 });
+                bazaProduktow.Add(new Produkt { Nazwa = "Produkt2", Cena = 20.0, Kategoria = "Kategoria2", Ilosc = 3 });
+            }
             Produkty = new ObservableCollection<Produkt>();
             InitializeComponent();
             BindingContext = this;
+            searchEntry.Text = Preferences.Default.Get("ostatniaFraza", string.Empty);
             OdswiezListe();
         }
-        private void Button_Clicked(object sender, EventArgs e)
+
+        private void SearchEntry_TextChanged(object sender, TextChangedEventArgs e)
         {
+            Preferences.Default.Set("ostatniaFraza", e.NewTextValue ?? string.Empty);
             OdswiezListe();
         }
+
         private void DodajProdukt_Clicked(object sender, EventArgs e)
         {
             errorLabel.IsVisible = false;
 
-            if (string.IsNullOrWhiteSpace(nazwaEntry.Text))
+            string nazwa = nazwaEntry.Text?.Trim() ?? string.Empty;
+            string iloscTekst = iloscEntry.Text?.Trim() ?? string.Empty;
+            string? blad = WalidatorProduktu.Sprawdz(
+                nazwa,
+                cenaEntry.Text ?? string.Empty,
+                iloscTekst,
+                kategoriaPicker.SelectedItem as string);
+            if (blad != null)
             {
-                PokazBlad("Wpisz nazwę produktu.");
+                PokazBlad(blad);
                 return;
             }
 
-            if (!double.TryParse(cenaEntry.Text, out double cena) || cena < 0)
-            {
-                PokazBlad("Wpisz poprawną, nieujemną cenę.");
-                return;
-            }
-
-            if (kategoriaPicker.SelectedItem is not string kategoria)
-            {
-                PokazBlad("Wybierz kategorię produktu.");
-                return;
-            }
+            double.TryParse(cenaEntry.Text, out double cena);
+            int.TryParse(iloscTekst, out int ilosc);
+            string kategoria = (string)kategoriaPicker.SelectedItem;
 
             //tworzymy nową instancję produktu
             Produkt nowyProdukt = new Produkt
             {
-                Nazwa = nazwaEntry.Text.Trim(),
+                Nazwa = nazwa,
                 Cena = cena,
                 Kategoria = kategoria,
-                Ilosc = 0 // domyślna ilość
+                Ilosc = ilosc
             };
             bazaProduktow.Add(nowyProdukt);
+            ZapiszProdukty();
             OdswiezListe();
             infoLabel.IsVisible = true;
             infoLabel.Text = $"Dodano produkt: {nowyProdukt.Nazwa}";
 
             nazwaEntry.Text = string.Empty;
             cenaEntry.Text = string.Empty;
+            iloscEntry.Text = string.Empty;
             kategoriaPicker.SelectedItem = null;
-
-
-            try
-            {
-                Produkt.SprawdzWartosc(nowyProdukt);
-
-            }
-            catch (ArgumentException ex)
-            {
-                PokazBlad(ex.Message);
-
-            }
         }
 
         private void PokazBlad(string komunikat)
@@ -98,14 +76,29 @@ namespace KatalogProduktow4L.Mobile
             errorLabel.Text = komunikat;
             errorLabel.IsVisible = true;
         }
-        private void UsunProdukt_Clicked(object sender, EventArgs e)
+        private async void UsunProdukt_Clicked(object sender, EventArgs e)
         {
-            if (productsCollectionView.SelectedItem is Produkt wybranyProdukt)
+            if (productsCollectionView.SelectedItem is not Produkt wybranyProdukt)
             {
-                bazaProduktow.Remove(wybranyProdukt);
-                OdswiezListe();
+                await DisplayAlert("Usuń", "Najpierw zaznacz produkt na liście.", "OK");
+                return;
             }
+
+            bool potwierdzenie = await DisplayAlert(
+                "Potwierdzenie",
+                $"Usunąć produkt „{wybranyProdukt.Nazwa}”?",
+                "Tak",
+                "Nie");
+            if (!potwierdzenie)
+                return;
+
+            bazaProduktow.Remove(wybranyProdukt);
+            ZapiszProdukty();
+            productsCollectionView.SelectedItem = null;
+            OdswiezListe();
         }
+
+        private void ZapiszProdukty() => ProduktStorage.Zapisz(bazaProduktow);
 
         private void OdswiezListe()
         {
@@ -116,6 +109,7 @@ namespace KatalogProduktow4L.Mobile
             {
                 Produkty.Add(produkt);
             }
+            countLabel.Text = $"Liczba produktów: {wyniki.Count}";
         }
         private async void Szczegoly_Clicked(object sender, EventArgs e)
         {
@@ -125,10 +119,12 @@ namespace KatalogProduktow4L.Mobile
                     produkt => 
                     {
                         bazaProduktow.Remove(produkt);
+                        ZapiszProdukty();
                         OdswiezListe();
                     },
                     produkt =>
                     {
+                        ZapiszProdukty();
                         OdswiezListe();
                     }));
             }

@@ -9,11 +9,14 @@
             Spacing="25">
 			<!-- wyszukiwanie  z poprzednich zajęć-->
             <Label Text="Wyszukiwanie:" />
-            <Entry x:Name="searchEntry" Placeholder="Wpisz nazwę produktu" />
-            <Button Text="Szukaj" Clicked="Button_Clicked" />
+            <Entry x:Name="searchEntry"
+                   Placeholder="Wpisz nazwę produktu"
+                   TextChanged="SearchEntry_TextChanged" />
+            <Label x:Name="countLabel" TextColor="Gray" />
 			<!-- dzisiejsze dodawanie -->
 			<Entry x:Name="nazwaEntry" Placeholder="Nazwa produktu" />
 			<Entry x:Name="cenaEntry" Placeholder="Cena produktu" Keyboard="Numeric" />
+            <Entry x:Name="iloscEntry" Placeholder="Ilość produktu" Keyboard="Numeric" />
 			<Picker x:Name="kategoriaPicker" Title="Wybierz kategorię">
                 <Picker.Items>
                     <x:String>Elektronika</x:String>
@@ -25,7 +28,14 @@
 			<Button Text="Dodaj produkt" Clicked="DodajProdukt_Clicked" />
             <Label x:Name="infoLabel" TextColor="Green" IsVisible="False" />
             <!-- // dzisiejsze dodawanie -->
-            <CollectionView x:Name="productsCollectionView" ItemsSource="{Binding Produkty}" SelectionMode="Single">
+            <CollectionView x:Name="productsCollectionView"
+                            ItemsSource="{Binding Produkty}"
+                            SelectionMode="Single">
+                <CollectionView.EmptyView>
+                    <Label Text="Brak produktów spełniających wyszukiwanie."
+                           HorizontalOptions="Center"
+                           Margin="0,20" />
+                </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>    
                     <DataTemplate>
 

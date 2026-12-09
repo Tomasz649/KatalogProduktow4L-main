@@ -6,13 +6,16 @@
 
     <VerticalStackLayout Padding="30" Spacing="15">
         <Label Text="Nazwa:" FontAttributes="Bold" />
-        <Entry x:Name="nazwaEntry" Text="{Binding Nazwa}" />
+        <Entry x:Name="nazwaEntry" />
 
         <Label Text="Kategoria:" FontAttributes="Bold" />
-        <Entry x:Name="kategoriaEntry" Text="{Binding Kategoria}" />
+        <Entry x:Name="kategoriaEntry" />
 
         <Label Text="Cena:" FontAttributes="Bold" />
-        <Entry x:Name="cenaEntry" Text="{Binding Cena}" Keyboard="Numeric" />
+        <Entry x:Name="cenaEntry" Keyboard="Numeric" />
+
+        <Label Text="Ilość:" FontAttributes="Bold" />
+        <Entry x:Name="iloscEntry" Keyboard="Numeric" />
 
         <Label Text="{Binding Ilosc, StringFormat='W magazynie: {0} szt.'}" />
         <Label Text="{Binding WartoscMagazynu, StringFormat='Wartość magazynu: {0:C}'}" />
