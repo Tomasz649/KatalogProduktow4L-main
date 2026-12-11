@@ -43,6 +43,7 @@ namespace KatalogProduktow4L.Mobile
                 kategoriaPicker.SelectedItem as string);
             if (blad != null)
             {
+
                 PokazBlad(blad);
                 return;
             }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using KatalogProduktow4L.Core;
@@ -47,6 +48,12 @@ namespace KatalogProduktow4L.Desktop
 
             ProductsListBox.ItemsSource = produkty;
             NewCategoryComboBox.ItemsSource = new[] { "Elektronika", "Odzież", "Jedzenie" };
+            FiltrKategoriiComboBox.ItemsSource = new[] { "Wszystkie" }
+                .Concat(produkty.Select(p => p.Kategoria).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct())
+                .ToList();
+            FiltrKategoriiComboBox.SelectedIndex = 0;
+            OdswiezListe();
+            OdswiezPodsumowanie();
         }
 
         private void ProductsListBox_SelectionChanged(
@@ -55,11 +62,38 @@ namespace KatalogProduktow4L.Desktop
             if (ProductsListBox.SelectedItem is Produkt produkt)
             {
                 DetailsTextBlock.Text = produkt.Opis();
+                NameTextBox.Text = produkt.Nazwa;
+                CategoryComboBox.Text = produkt.Kategoria;
+                QuantityTextBox.Text = produkt.Ilosc.ToString();
+                PriceTextBox.Text = produkt.Cena.ToString("N2");
+                AdditionalTextBlock.Text = produkt switch
+                {
+                    Accessory akcesorium => $"Kolor: {akcesorium.Kolor}",
+                    Podzespol podzespol => $"Producent: {podzespol.Producent}",
+                    _ => string.Empty
+                };
             }
             else
             {
                 DetailsTextBlock.Text = "";
+                NameTextBox.Clear();
+                CategoryComboBox.Text = "";
+                QuantityTextBox.Clear();
+                PriceTextBox.Clear();
+                AdditionalTextBlock.Text = "";
             }
+        }
+
+        private void FiltrKategoriiComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (produkty != null)
+                OdswiezListe();
+        }
+
+        private void OdswiezListe()
+        {
+            string? kategoria = FiltrKategoriiComboBox.SelectedItem as string;
+            ProductsListBox.ItemsSource = FiltrKatalogu.PoKategorii(produkty, kategoria);
         }
 
         private void AddProductButton_Click(object sender, RoutedEventArgs e)
@@ -94,11 +128,22 @@ namespace KatalogProduktow4L.Desktop
             nowyProdukt.Kategoria = kategoria;
             nowyProdukt.Ilosc = ilosc;
 
+            if (nowyProdukt is Accessory akcesorium)
+                akcesorium.Kolor = NewColorTextBox.Text.Trim();
+            else if (nowyProdukt is Podzespol podzespol)
+                podzespol.Producent = NewProducerTextBox.Text.Trim();
+            else if (nowyProdukt is Usluga usluga)
+                usluga.Producent = NewProducerTextBox.Text.Trim();
+
             produkty.Add(nowyProdukt);
-            ProductsListBox.Items.Refresh();
+            OdswiezListe();
+            OdswiezPodsumowanie();
             NewNameTextBox.Clear();
             NewPriceTextBox.Clear();
             NewQuantityTextBox.Clear();
+            NewColorTextBox.Clear();
+            NewProducerTextBox.Clear();
+            NewCategoryComboBox.SelectedIndex = -1;
         }
 
         private void UsunButton_Click(object sender, RoutedEventArgs e)
@@ -122,8 +167,16 @@ namespace KatalogProduktow4L.Desktop
             if (odpowiedz == MessageBoxResult.Yes)
             {
                 produkty.Remove(wybrany);
+                OdswiezListe();
+                OdswiezPodsumowanie();
                 ProductsListBox.SelectedItem = null;
             }
+        }
+
+        private void OdswiezPodsumowanie()
+        {
+            ProductCountTextBlock.Text = produkty.Count.ToString();
+            WarehouseValueTextBlock.Text = Magazyn.ObliczWartoscMagazynu(produkty.ToList()).ToString("N2") + " zł";
         }
     }
 }

@@ -276,6 +276,35 @@ namespace KatalogProduktow4L.Tests
             Assert.AreEqual("Ilość musi być liczbą nieujemną.", blad);
         }
 
+        [TestMethod]
+        public void FiltrKatalogu_PustaKategoria_ZwracaWszystkieProdukty()
+        {
+            var produkty = new List<Produkt>
+            {
+                new Produkt { Nazwa = "Mysz", Kategoria = "Peryferia" },
+                new Produkt { Nazwa = "Monitor", Kategoria = "Monitory" }
+            };
+
+            var wynik = FiltrKatalogu.PoKategorii(produkty, "");
+
+            Assert.AreEqual(2, wynik.Count);
+        }
+
+        [TestMethod]
+        public void FiltrKatalogu_Peryferia_ZnajdujeProdukt()
+        {
+            var produkty = new List<Produkt>
+            {
+                new Produkt { Nazwa = "Mysz", Kategoria = "Peryferia" },
+                new Produkt { Nazwa = "Monitor", Kategoria = "Monitory" }
+            };
+
+            var wynik = FiltrKatalogu.PoKategorii(produkty, "peryferia");
+
+            Assert.AreEqual(1, wynik.Count);
+            Assert.AreEqual("Mysz", wynik[0].Nazwa);
+        }
+
 
     }
 }
